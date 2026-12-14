@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Botany projects · Patrick McKenzie</title>
+<meta name="description" content="Explore Monarda species profiles or practice matching Oregon plant genera to families.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#183e34;background:#f7f6ef;font:16px/1.55 system-ui,sans-serif}
+main{max-width:1050px;margin:auto;padding:clamp(24px,6vw,72px) 5%}
+header{display:flex;align-items:center;gap:15px}
+header:after{content:"";height:1px;flex:1;background:#c3cec1}
+h1,h2,.quiz i{font:normal clamp(40px,6vw,66px)/1.1 Georgia,serif;letter-spacing:-.035em}
+h1{margin:32px 0}
+section{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+a{display:flex;flex-direction:column;text-decoration:none;color:inherit;border-radius:18px;overflow:hidden;background:#fffef9;border:1px solid #d2d9ce}
+a:hover,a:focus-visible{outline:3px solid #87a18c;outline-offset:3px}
+img,.quiz{width:100%;aspect-ratio:1.85;object-fit:cover;display:block}
+.quiz{display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fffef9;background:radial-gradient(circle at 95% 10%,#e7b961 0 15%,transparent 15.3%),radial-gradient(ellipse at 0% 115%,#396b52 0 28%,transparent 28.3%),#153f35}
+.quiz i{font-size:clamp(36px,5vw,56px);margin-bottom:12px}
+.quiz span{font-size:14px;color:#e0ebda}
+article{padding:clamp(18px,3vw,28px);display:flex;flex:1;flex-direction:column}
+h2{margin:0;font-size:clamp(26px,3vw,32px)}
+p{margin:12px 0 26px;color:#486058}
+b{margin-top:auto;font-size:15px}
+@media(max-width:720px){section{grid-template-columns:1fr}main{max-width:520px}.quiz,img{aspect-ratio:2.3}}
+</style>
+</head>
+<body>
+<main>
+<header>Patrick McKenzie</header>
+<h1>Botany projects</h1>
+<section aria-label="Choose a project">
+<a href="monarda/">
+<img src="assets/images/monarda_punctata/1.jpg" alt="Monarda punctata">
+<article><h2><i>Monarda</i> Taxonomy Online</h2>
+<p>Compare bee balm species through descriptions, field photographs and close-ups of herbarium specimens.</p>
+<b>Explore Monarda →</b></article>
+</a>
+<a href="oregon-genera/">
+<div class="quiz" aria-hidden="true"><i>Lupinus</i><span>Which family does it belong to?</span></div>
+<article><h2>Oregon Genera</h2>
+<p>Learn to match 1,120 Oregon plant genera to 171 families. Try a ten-question round with optional hints and photos.</p>
+<b>Start practicing →</b></article>
+</a>
+</section>
+</main>
+</body>
+</html>

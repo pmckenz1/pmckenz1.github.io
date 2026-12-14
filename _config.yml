@@ -35,7 +35,7 @@ plugins:
 
 # nav stuff
 nav:
-  - name: Home
+  - name: Projects
     link: /
   - name: About
     link: /about/

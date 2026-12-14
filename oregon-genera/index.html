@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oregon Genera · Family practice</title>
+<link rel="stylesheet" href="style.css">
+<header>
+ <div class="brand"><svg width="38" height="42" viewBox="0 0 40 44" aria-hidden="true"><path fill="#245849" d="M18 42Q20 15 2 10Q0 28 16 29L16 42M19 29Q12 7 36 2Q39 24 22 24L20 42H18Q20 25 31 9Q20 20 19 29"/></svg>Oregon Genera</div>
+ <nav><a class="projects" href="../">Projects</a><button id="practice" aria-pressed="true">Practice</button><button id="browse" aria-pressed="false">Plant index</button></nav>
+</header>
+<main>
+ <div class="tools">
+ <select id="scope" aria-label="Study deck"><option value="all">All genera</option><option value="native">Genera with native taxa</option><option value="miss">Missed genera</option></select>
+ <div id="modes"><button id="choice" aria-pressed="true">Multiple choice</button><button id="type" aria-pressed="false">Type answer</button></div>
+ </div>
+ <section id="quiz">
+ <div id="card">
+ <svg aria-hidden="true" id="fern" viewBox="0 0 300 300"><circle cx="208" cy="110" r="73" fill="#edbb67" opacity=".88"/><g id="leaves"></g></svg>
+ <div class="row"><span id="number"></span><span id="score"></span></div>
+ <div id="track"></div>
+ <h1 id="genus"></h1>
+ <div id="question">Which family does this genus belong to?</div>
+ </div>
+ <div class="photoTools">
+ <button id="photoToggle" aria-expanded="false" aria-controls="photoPanel">Show photo</button>
+ <label><input id="autoPhoto" type="checkbox"> Show photos automatically</label>
+ </div>
+ <figure id="photoPanel" hidden>
+ <div id="photoStatus" role="status"></div>
+ <div id="photoImage"></div>
+ <figcaption id="photoCaption" hidden><i id="photoName"></i>
+ <a id="photoCredit" target="_blank" rel="noopener noreferrer"></a>
+ <a id="photoLicense" target="_blank" rel="noopener noreferrer"></a></figcaption>
+ </figure>
+ <div class="help">
+ <div class="hintTools"><button id="hint" aria-controls="clues">Show family hint</button>
+ <label><input id="autoHint" type="checkbox"> Show first hint automatically</label></div>
+ <div id="clues" aria-live="polite"><p id="trait" hidden></p><p id="examples" hidden></p></div>
+ </div>
+ <div id="answers"></div>
+ <form hidden><input aria-label="Family name" placeholder="Family name" autocomplete="off" spellcheck="false" required><button class="primary">Check</button></form>
+ <div id="feedback" role="status"></div>
+ <div class="actions"><button id="skip">I don’t know</button><button class="primary" id="next" hidden>Next genus →</button></div>
+ </section>
+ <section id="summary" hidden><h1 id="result"></h1><p id="message"></p><div id="mistakes"></div><div class="actions"><button id="retry">Retry missed genera</button><button class="primary" id="again">New round →</button></div></section>
+ <section id="index" hidden><input id="search" type="search" placeholder="Search genus or family" aria-label="Search genus or family"><p id="count"></p><div id="list"></div></section>
+ <aside><div class="row"><b>Deck progress</b><span id="total"></span></div><progress value="0" max="1"></progress><div class="row"><span id="learned"></span><span id="missed"></span></div></aside>
+ <footer><a href="https://oregonflora.org/pages/taxonomic-checklist.php" target="_blank" rel="noopener">OregonFlora v2.4 ↗</a><span id="save">Progress saved in this browser</span></footer>
+</main>
+<script src="data.js"></script>
+<script src="hints.js"></script>
+<script src="photos.js"></script>
+<script src="app.js"></script>
+</html>
