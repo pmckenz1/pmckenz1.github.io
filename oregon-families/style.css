@@ -16,7 +16,7 @@ body {
 .shell { max-width: 980px; margin: 0 auto; width: 95% }
 h1, h2, .brand { font-size: 25px; line-height: 1.15; font-weight: bold }
 h1, h2 { margin: 20px 0 14px }
-a, summary, nav button, #about, #hint, #reveal, .caption i, .entry b, .entry i {
+a, summary, nav button, #about, #hint, #showNames, #reveal, .caption i, .entry b, .entry i {
   color: var(--link);
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -39,14 +39,14 @@ button:disabled { cursor: default }
 button:enabled:hover { background: #e1e1e1 }
 button:enabled:active { border-color: #777 #bbb #bbb #777 }
 :focus-visible { outline: 2px solid #184691; outline-offset: 2px }
-nav button, #about, #hint, #reveal, .plant, .entry {
+nav button, #about, #hint, #showNames, #reveal, .plant, .entry {
   background: transparent;
   border: 0;
   padding: 0;
   font: inherit;
 }
-:is(nav button, #about, #hint, #reveal, .plant):enabled:hover { background: transparent }
-:is(nav button, #about, #hint, #reveal, a, summary):hover,
+:is(nav button, #about, #hint, #showNames, #reveal, .plant):enabled:hover { background: transparent }
+:is(nav button, #about, #hint, #showNames, #reveal, a, summary):hover,
 .plant:hover i, .entry:hover :is(b,i) { color: #880000 }
 
 header, nav, .meter, .question, .row, .result, footer, #typed {
@@ -92,7 +92,9 @@ nav [aria-pressed=true] { color: black; text-decoration: none; font-weight: bold
 .caption { margin-top: 6px; overflow-wrap: anywhere }
 .caption i { font-size: 20px }
 .caption span { display: block; font-size: 16px }
+.unnamed .caption { display: none }
 #note { margin: 18px 0 }
+.reveals { display: flex; gap: 20px; font-size: 16px }
 .field { border-block: 1px solid var(--rule); padding: 10px 0; margin: 16px 0 }
 .field b { color: var(--green) }
 
@@ -203,7 +205,7 @@ summary { padding: 8px 0 }
   .totals { font-size: 13px }
   footer { font-size: 12px }
   dialog { padding: 10px }
-  #reveal, #hint, #about { padding: 5px 0 }
+  #reveal, #hint, #showNames, #about { padding: 5px 0 }
 }
 @media (max-width: 370px) {
   nav { font-size: 15px }

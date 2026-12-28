@@ -34,22 +34,17 @@ const Quiz = (() => {
     return sample([...chosen,...fill].slice(0,10),10);
   }
 
-  function question(family, scope, intro=false, previousIds=[]) {
+  function question(family, scope, previousIds=[]) {
     const group = plants[family];
-    const examples = intro && !previousIds.length ? [48244,48229,76635]
-      .map(id => group.find(p => p.id===id)).filter(Boolean) : [];
-    if (examples.length < 3) {
-      // Use all available alternatives before repeating a species from last time.
-      const fresh = group.filter(p => !previousIds.includes(p.id));
-      const genera = new Set();
-      examples.length = 0;
-      while (examples.length < 3) {
-        const pool = examples.length < fresh.length ? fresh : group;
-        const [plant] = sample(pool.filter(p => !examples.includes(p)),1,
-          p => p.count * (genera.has(p.name.split(' ')[0]) ? 0.25 : 1));
-        examples.push(plant);
-        genera.add(plant.name.split(' ')[0]);
-      }
+    const examples = [], genera = new Set();
+    // Use all available alternatives before repeating a species from last time.
+    const fresh = group.filter(p => !previousIds.includes(p.id));
+    while (examples.length < 3) {
+      const pool = examples.length < fresh.length ? fresh : group;
+      const [plant] = sample(pool.filter(p => !examples.includes(p)),1,
+        p => p.count * (genera.has(p.name.split(' ')[0]) ? 0.25 : 1));
+      examples.push(plant);
+      genera.add(plant.name.split(' ')[0]);
     }
     const others = deck(scope==='missed'?'all':scope,{}).filter(f => f!==family && broader[f]!==family && broader[family]!==f);
     const choices = sample([...sample(others,3,f=>weights[f]),family],4);

@@ -4,7 +4,7 @@ const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&
 const link = (url,label) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
 const species = new Map(Object.values(plants).flat().map(p => [p.id,p]));
 const storeKey = 'oregon-families-v1';
-let state = {mode:'family',scope:'all',typed:false,clues:true,common:true,
+let state = {mode:'family',scope:'all',typed:false,clues:true,names:false,common:true,
              family:{},term:{},lastExamples:{},streak:0,best:0};
 try { Object.assign(state,JSON.parse(localStorage.getItem(storeKey))); } catch {}
 function save() {
@@ -17,7 +17,9 @@ const label = f => termMode() ? notes[f][1] : f;
 const key = i => 'ABCD'[i];
 const words = value => value.trim().toLowerCase().replace(/\s+/g,' ');
 const missed = () => Quiz.deck('missed',stats());
-let page = 'practice', round, results, card, visibleNote;
+let page = 'practice', round, results, card, visibleNote, visibleNames;
+// Latin and common names often give the family away. Keyword questions already state the family.
+const namesShown = () => termMode() || visibleNames || card?.answer!==undefined;
 
 function showPage(name) {
   page = name;
@@ -53,14 +55,26 @@ function credit([path,author,license]) {
   return link('https://www.inaturalist.org/photos/'+path.split('/')[0],author)+' · '+
          link('https://creativecommons.org/'+rights,license.toUpperCase().replaceAll('-',' '));
 }
-function image(p,i=0,large=false) {
-  return `<img data-species="${p.id}" data-index="${i}" src="${esc(imageURL(p.photos[i],large))}" alt="${esc(p.name)}">`;
+function image(p,i=0,large=false,alt=p.name) {
+  return `<img data-species="${p.id}" data-index="${i}" src="${esc(imageURL(p.photos[i],large))}" alt="${esc(alt)}">`;
 }
 function pictures(group,common=true) {
   return group.map(p => `<button class="plant" data-photo="${p.id}" aria-label="View photos of ${esc(p.name)}">
     <span class="frame">${image(p)}</span>
     <span class="caption"><i>${esc(p.name)}</i>${common&&p.common?`<span>${esc(p.common)}</span>`:''}</span>
   </button>`).join('');
+}
+
+// Update the question's photos in place so that they do not reload.
+function labelPhotos() {
+  const named = namesShown();
+  $('examples').className = named ? 'photos' : 'photos unnamed';
+  document.querySelectorAll('#examples .plant').forEach((button,i) => {
+    const name = named ? card.examples[i].name : `plant ${i+1}`;
+    button.setAttribute('aria-label',`View photos of ${name}`);
+    const img = button.querySelector('img');
+    if (img) img.alt = name;
+  });
 }
 
 document.addEventListener('error',e => {
@@ -82,12 +96,15 @@ let viewer;
 function zoom(p,i=0,back=null) {
   viewer = {p,i,back};
   const observation = p.photos[i][3];
+  const position = page==='practice' && card && !back ? card.examples.findIndex(x=>x.id===p.id) : -1;
+  const named = position<0 || namesShown();
+  const title = named ? p.name : `Plant ${position+1}`;
   const arrows = p.photos.length>1 ? `<div class="row pager">
     <button id="previous" aria-label="Previous photo">Previous</button>
     ${i+1} / ${p.photos.length}
     <button id="following" aria-label="Next photo">Next</button></div>` : '';
-  modal(p.name,`<div class="full">${image(p,i,true)}</div>
-    <div class="row"><strong>${esc(p.common)}</strong>${arrows}</div>
+  modal(title,`<div class="full">${image(p,i,true,title)}</div>
+    <div class="row"><strong>${named?esc(p.common):''}</strong>${arrows}</div>
     <p class="source">${credit(p.photos[i])}</p>
     <div class="row photoSource"><span>${observation ? link('https://www.inaturalist.org/observations/'+observation,'Oregon observation') : 'Taxon gallery'}</span>
       <button id="region" class="secondary">${observation?'Taxon gallery':'Oregon photos'}</button></div>
@@ -124,21 +141,17 @@ function turnPhoto(step) {
 function start(retry) {
   if (state.scope==='missed' && !missed().length) {state.scope='all';save();}
   round = retry || Quiz.round(state.scope,stats());
-  const intro = !retry && !termMode() && state.scope!=='missed' &&
-    !Object.keys(state.family).length && !state.lastExamples.Ranunculaceae;
-  if (intro) {
-    round = ['Ranunculaceae',...round.filter(f=>f!=='Ranunculaceae')].slice(0,10);
-  }
   results = [];
-  advance(intro);
+  advance();
 }
-function advance(intro=false) {
+function advance() {
   if (results.length === round.length) return summary();
   const family = round[results.length];
-  card = Quiz.question(family,state.scope,intro,state.lastExamples[family]);
+  card = Quiz.question(family,state.scope,state.lastExamples[family]);
   state.lastExamples[family] = card.examples.map(p=>p.id);
   save();
   visibleNote = state.clues;
+  visibleNames = state.names;
   $('examples').innerHTML = pictures(card.examples,state.common);
   $('prompt').textContent = termMode() ? 'Which term fits this field note?' : 'Which family do these plants share?';
   $('guess').value = '';
@@ -166,8 +179,13 @@ function render() {
   }).join('');
   $('score').textContent = results.filter(r=>r.ok).length+' correct';
   $('streak').textContent = state.streak+' in a row';
-  $('note').innerHTML = visibleNote || graded || termMode() ? fieldNote(f,termMode()&&!graded)
-    : `<button id="hint">Show field note</button>`;
+  labelPhotos();
+  const noted = visibleNote || graded || termMode();
+  const reveals = (namesShown() ? '' : '<button id="showNames">Show names</button>') +
+    (noted ? '' : '<button id="hint">Show field note</button>');
+  $('note').innerHTML = (reveals ? `<div class="reveals">${reveals}</div>` : '') +
+    (noted ? fieldNote(f,termMode()&&!graded) : '');
+  if ($('showNames')) $('showNames').onclick = () => {visibleNames=true;render()};
   if ($('hint')) $('hint').onclick = () => {visibleNote=true;render()};
   $('answers').hidden = state.typed;
   $('typed').hidden = !state.typed || graded;
@@ -276,7 +294,8 @@ $('settings').onclick = () => {
     <option value="missed">Missed items</option></select></label>
     <label>Answer style<select id="style"><option value="choose">Multiple choice</option><option value="type">Type answer</option></select></label>
     <label><input id="clues" type="checkbox"> Show field notes before answering</label>
-    <label><input id="common" type="checkbox"> Show common names</label>
+    <label><input id="names" type="checkbox"> Always show plant names</label>
+    <label><input id="common" type="checkbox"> Include common names</label>
     <p>Changing decks or quiz type starts a new round.</p>
     <button class="primary">Apply settings</button>
   </form>`);
@@ -284,9 +303,10 @@ $('settings').onclick = () => {
   $('scope').value = state.scope;
   $('style').value = state.typed ? 'type' : 'choose';
   $('clues').checked = state.clues;
+  $('names').checked = state.names;
   $('common').checked = state.common;
   $('mode').onchange = () => {
-    $('clues').disabled = $('mode').value==='term';
+    $('clues').disabled = $('names').disabled = $('mode').value==='term';
     const empty = !Quiz.deck('missed',state[$('mode').value]).length;
     $('scope').options[2].disabled = empty;
     if (empty && $('scope').value==='missed') $('scope').value='all';
@@ -296,12 +316,13 @@ $('settings').onclick = () => {
     e.preventDefault();
     const reset = state.mode!==$('mode').value || state.scope!==$('scope').value;
     Object.assign(state,{mode:$('mode').value,scope:$('scope').value,typed:$('style').value==='type',
-                         common:$('common').checked,clues:$('clues').checked});
+                         names:$('names').checked,common:$('common').checked,clues:$('clues').checked});
     save();
     $('dialog').close();
     if (reset) return start();
     if (card) {
       visibleNote = state.clues;
+      visibleNames = state.names;
       $('examples').innerHTML = pictures(card.examples,state.common);
       render();
     }
@@ -309,8 +330,8 @@ $('settings').onclick = () => {
   };
 };
 $('about').onclick = () => {
-  const current = page==='practice' && card ? card.examples.map(p=>
-    `<p><i>${esc(p.name)}</i><br>${p.photos.map(credit).join('<br>')}</p>`).join(''):'';
+  const current = page==='practice' && card ? card.examples.map((p,i)=>
+    `<p>${namesShown() ? `<i>${esc(p.name)}</i>` : `Plant ${i+1}`}<br>${p.photos.map(credit).join('<br>')}</p>`).join(''):'';
   modal('About & photo credits',`
     <h3>Which plants?</h3>
     <p>${species.size.toLocaleString()} vascular plant species in ${Quiz.families.length} families.
