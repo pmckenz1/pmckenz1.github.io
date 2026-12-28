@@ -8,7 +8,7 @@ const notes = {
   Liliaceae: ["Lily", "Tepal", "One segment of the floral envelope when the petals and sepals look alike. Look for two sets of three in a lily."],
   Plantaginaceae: ["Plantain", "Didynamous", "Describes four stamens arranged in two pairs of unequal length. Look inside a foxglove for one long pair and one short pair."],
   Asparagaceae: ["Asparagus", "Raceme", "A cluster with stalked flowers along a central axis. On a camas stalk, the lowest flowers open first."],
-  Ranunculaceae: ["Buttercup", "Apocarpous", "Describes a flower with separate carpels. Each one can grow into its own fruit, as in the cluster at the center of a buttercup."],
+  Ranunculaceae: ["Buttercup", "Apocarpous", "The carpels are separate. Each little green bump in the middle of a buttercup is a carpel and develops into a one-seeded fruit (an achene)."],
   Apiaceae: ["Carrot", "Compound umbel", "Flower stalks radiate from a single point like umbrella ribs, with a smaller umbrella of flowers at the end of each rib."],
   Lamiaceae: ["Mint", "Bilabiate", "A flower with two lips. In many species, the upper lip shelters the stamens while the lower one offers a landing place for bees."],
   Melanthiaceae: ["False hellebore", "Trimerous", "Describes flower parts arranged in threes. Count the three sepals, three petals and six stamens of a trillium."],

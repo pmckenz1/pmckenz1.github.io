@@ -34,14 +34,18 @@ const Quiz = (() => {
     return sample([...chosen,...fill].slice(0,10),10);
   }
 
-  function question(family, scope, intro=false) {
+  function question(family, scope, intro=false, previousIds=[]) {
     const group = plants[family];
-    const examples = intro ? [48244,48229,76635].map(id => group.find(p => p.id===id)) : [];
-    if (!intro || examples.some(p => !p)) {
-      examples.length = 0;
+    const examples = intro && !previousIds.length ? [48244,48229,76635]
+      .map(id => group.find(p => p.id===id)).filter(Boolean) : [];
+    if (examples.length < 3) {
+      // Use all available alternatives before repeating a species from last time.
+      const fresh = group.filter(p => !previousIds.includes(p.id));
       const genera = new Set();
+      examples.length = 0;
       while (examples.length < 3) {
-        const [plant] = sample(group.filter(p => !examples.includes(p)),1,
+        const pool = examples.length < fresh.length ? fresh : group;
+        const [plant] = sample(pool.filter(p => !examples.includes(p)),1,
           p => p.count * (genera.has(p.name.split(' ')[0]) ? 0.25 : 1));
         examples.push(plant);
         genera.add(plant.name.split(' ')[0]);

@@ -5,7 +5,7 @@ const link = (url,label) => `<a href="${esc(url)}" target="_blank" rel="noopener
 const species = new Map(Object.values(plants).flat().map(p => [p.id,p]));
 const storeKey = 'oregon-families-v1';
 let state = {mode:'family',scope:'all',typed:false,clues:true,common:true,
-             family:{},term:{},streak:0,best:0};
+             family:{},term:{},lastExamples:{},streak:0,best:0};
 try { Object.assign(state,JSON.parse(localStorage.getItem(storeKey))); } catch {}
 function save() {
   try { localStorage.setItem(storeKey,JSON.stringify(state)); }
@@ -124,7 +124,8 @@ function turnPhoto(step) {
 function start(retry) {
   if (state.scope==='missed' && !missed().length) {state.scope='all';save();}
   round = retry || Quiz.round(state.scope,stats());
-  const intro = !retry && !Object.keys(state.family).length && !termMode() && state.scope!=='missed';
+  const intro = !retry && !termMode() && state.scope!=='missed' &&
+    !Object.keys(state.family).length && !state.lastExamples.Ranunculaceae;
   if (intro) {
     round = ['Ranunculaceae',...round.filter(f=>f!=='Ranunculaceae')].slice(0,10);
   }
@@ -133,7 +134,10 @@ function start(retry) {
 }
 function advance(intro=false) {
   if (results.length === round.length) return summary();
-  card = Quiz.question(round[results.length],state.scope,intro);
+  const family = round[results.length];
+  card = Quiz.question(family,state.scope,intro,state.lastExamples[family]);
+  state.lastExamples[family] = card.examples.map(p=>p.id);
+  save();
   visibleNote = state.clues;
   $('examples').innerHTML = pictures(card.examples,state.common);
   $('prompt').textContent = termMode() ? 'Which term fits this field note?' : 'Which family do these plants share?';
@@ -257,7 +261,7 @@ function report() {
     <p>${termMode()?'Keywords':'Families'} practiced · ${entries.length} of ${Quiz.families.length}</p>
     <div class="totals">${[[attempts,'Answers'],[attempts?Math.round(count('hits')/attempts*100)+'%':'—','Accuracy'],
       [entries.filter(([,v])=>v.level>=2).length,'Learned'],[state.best,'Best streak']].map(([n,t])=>`<div><b>${n}</b>${t}</div>`).join('')}</div>
-    <p>Two correct answers in a row mark an item as learned. A miss brings it back for review.</p>
+    <p>Two right in a row = learned. Miss = back for review.</p>
     ${missed().length?`<button class="primary" id="review">Practice missed ${termMode()?'keywords':'families'} (${missed().length})</button>`:''}
     <div class="list">${entries.sort((a,b)=>a[1].level-b[1].level).map(([f,v])=>familyRow(f,
       `${v.hits}/${v.tries} · ${v.level===0?'Missed':v.due<=Date.now()?'Due':v.level>=2?'Learned':'Learning'}`)).join('')}</div>`;
@@ -268,12 +272,12 @@ $('settings').onclick = () => {
   modal('Study settings',`<form id="preferences">
     <label>Identify<select id="mode"><option value="family">Plant families</option><option value="term">Botanical keywords</option></select></label>
     <label>Study deck<select id="scope"><option value="all">All ${Quiz.families.length} families</option>
-    <option value="common">20 most observed families in the deck</option>
+    <option value="common">20 most observed families</option>
     <option value="missed">Missed items</option></select></label>
     <label>Answer style<select id="style"><option value="choose">Multiple choice</option><option value="type">Type answer</option></select></label>
     <label><input id="clues" type="checkbox"> Show field notes before answering</label>
     <label><input id="common" type="checkbox"> Show common names</label>
-    <p>Changing the deck or what you identify starts a new round.</p>
+    <p>Changing decks or quiz type starts a new round.</p>
     <button class="primary">Apply settings</button>
   </form>`);
   $('mode').value = state.mode;
@@ -307,14 +311,22 @@ $('settings').onclick = () => {
 $('about').onclick = () => {
   const current = page==='practice' && card ? card.examples.map(p=>
     `<p><i>${esc(p.name)}</i><br>${p.photos.map(credit).join('<br>')}</p>`).join(''):'';
-  modal('Sources & photo credits',`
-    <p>${species.size.toLocaleString()} vascular plant species with at least ten wild, research-grade
-    ${link('https://www.inaturalist.org/observations?place_id=10&taxon_id=211194&quality_grade=research&captive=false','Oregon observations')} each.
-    Frequent observations increase the odds of appearing. What people photograph can differ from what is most abundant.</p>
-    <p>Photos come from iNaturalist taxon galleries and may be taken outside Oregon. Open a photo for its source, license and Oregon records.</p>
-    ${current}
-    <p>Family names follow ${link('https://oregonflora.org/pages/taxonomic-checklist.php','OregonFlora')} v2.4 where available, then iNaturalist. Traits describe common patterns or particular relatives. See the ${link('https://gobotany.nativeplanttrust.org/glossary/','Go Botany glossary')} for more terms.</p>
-    <p>Use A–D or 1–4 to answer and Enter to continue. Switch to keyword practice or typed answers in Study settings.</p>`);
+  modal('About & photo credits',`
+    <h3>Which plants?</h3>
+    <p>${species.size.toLocaleString()} vascular plant species in ${Quiz.families.length} families.
+    Minimum 3 species per family, 10 wild, research-grade
+    ${link('https://www.inaturalist.org/observations?place_id=10&taxon_id=211194&quality_grade=research&captive=false','Oregon iNaturalist records')} per species.</p>
+    <h3>How often do they come up?</h3>
+    <p>More records = better odds (including observer bias). No repeats from last time if there are 6+ species.</p>
+    <p>Miss = due now. Correct = due in 1, 3, 7, 14, then 30 days.</p>
+    <h3>Names and terminology</h3>
+    <p>${link('https://oregonflora.org/pages/taxonomic-checklist.php','OregonFlora')} v2.4 for families, iNaturalist for unmatched genera.
+    Traits vary within families. ${link('https://gobotany.nativeplanttrust.org/glossary/','Go Botany glossary')}</p>
+    <h3>Keyboard shortcuts</h3>
+    <p>A–D or 1–4 to answer. Enter to continue. ← → for photos.</p>
+    <h3>Photo credits</h3>
+    <p>iNaturalist photos worldwide. Click a picture for credits or <i>Oregon photos</i>.</p>
+    ${current ? `<details><summary>Credits for this question</summary>${current}</details>` : ''}`, 'about');
 };
 document.addEventListener('keydown', e=>{
   if (e.altKey || e.metaKey || e.ctrlKey || e.repeat) return;
